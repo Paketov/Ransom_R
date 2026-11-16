@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+    <style>
+        .main_div {
+            padding: 20px 20px;
+            position: relative;
+            -webkit-box-shadow: none;
+            box-shadow: none;
+            background: #ffffff;
+            border-radius: 12px;
+            border: .5px solid #dce1e6;
+            margin: 15px 0 0;
+        }
+
+        .green_background {
+            background-color: #C7ff96;
+            width: 95%;
+            font: 20px Arial;
+            display: block;
+            content: inherit;
+        }
+
+
+        body {
+            background: #59A2C7;
+            color: #000000;
+            
+        }
+
+        button {
+            background-color: initial;
+            background-image: linear-gradient(-180deg, #00D775, #00BD68);
+            border-radius: 5px;
+            box-shadow: rgba(0, 0, 0, 0.1) 0 2px 4px;
+            color: #FFFFFF;
+            cursor: pointer;
+            display: inline-block;
+            font-family: Inter,-apple-system,system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+            outline: 0;
+            overflow: hidden;
+            padding: 0 20px;
+            pointer-events: auto;
+            position: relative;
+            text-align: center;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            vertical-align: top;
+            white-space: nowrap;
+            border: 0;
+        }
+
+        button:hover {
+            background: #00bd68;
+        }
+
+
+    </style>
+    <script type="text/javascript">
+        function BuyKey() {
+            var a = document.getElementById("transactId").value;
+            var b = document.getElementById("queryCode").value;
+            var d = document.getElementById("captchaText").value;
+
+            if (!/^[0-9A-Za-z_-]+$/.test(a)) {
+                alert("Invalid transaction ID, please rewrite them and try again");
+                return;
+            }
+            if (!/^[0-9A-Za-z_-]+$/.test(b)) {
+                alert("Invalid query code from programm, please rewrite them and try again");
+                return;
+            }
+
+            var c = new XMLHttpRequest();
+            c.onload = function () {
+                if (this.status == 200) {
+                    var Json = JSON.parse(this.response);
+                    if(Json.status == "error"){
+                        alert(Json.description);
+                        document.getElementById("captchaImage").innerHTML = '<img src="captcha.php?a=' + Math.random() + '"/>';
+                        document.getElementById("captchaText").value = '';
+                        document.getElementById("decryptCode").innerText = '';
+                        return;
+                    }else if(Json.status == "OK"){
+                        document.getElementById("decryptCode").innerText = "Result code, enter this code in program and decrypt your files: " + Json.result;
+                        document.getElementById("captchaImage").innerHTML = '<img src="captcha.php?a=' + Math.random() + '"/>';
+                        document.getElementById("captchaText").value = '';
+                    }
+                } else {
+                    alert("Invalid responce. Status: " + this.status);
+                    document.getElementById("captchaImage").innerHTML = '<img src="captcha.php"/>';
+                    document.getElementById("captchaText").value = '';
+                    document.getElementById("decryptCode").innerText = '';
+                }
+            };
+            c.onerror = function () {
+                alert("Network error");
+                document.getElementById("captchaImage").innerHTML = '<img src="captcha.php"/>';
+                document.getElementById("captchaText").value = '';
+            };
+            c.open("GET", "/gk.php?qc=" + b + "&ti=" + a + "&ca=" + d, true);
+            c.send();
+        }
+
+        function OnLoad(){
+            var c = new XMLHttpRequest();
+            c.onload = function () {
+                if (this.status == 200) {
+                    var Json = JSON.parse(this.response);
+                    document.getElementById("min_amount_btc").innerText = Json.min_amount_btc;
+                    document.getElementById("min_amount_usd").innerText = Json.min_amount_usd;
+                    document.getElementById("dest_wallet").innerText = Json.dest_wallet;
+                    //Json.dst_addr
+                    //Json.min_amount_btc
+                }
+            };
+            c.onerror = function () {
+            };
+            c.open("GET", "/info.php", true);
+            c.send();
+        }
+
+        function UpdateCaptha(){
+            document.getElementById("captchaImage").innerHTML = '<img src="captcha.php?a=' + Math.random() + '"/>';
+            document.getElementById("captchaText").value = '';
+        }
+    </script>
+</head>
+<body onload="OnLoad();">
+    <div align="center">If you here, maybe you files has been encrypted. Follow steps below for unlock your files.</div>
+    <div class="main_div">
+        <div align="center"><img src="1.jpg" /></div>
+        <div class="green_background"><font style="color:red;">1.</font> You should register Bitcoin wallet(<a href="https://www.google.com/search?q=how+register+bitcoin+wallet">click here for more information</a>).</div><br>
+        <div class="green_background"><font style="color: red;">2.</font> Purchasing Bitcoins - Although It's not yet easy to buy bitcoins, it's getting simpler every day.</div>
+        &ensp;<i>Here are our recomendations:</i><br>
+        &ensp;<a href="https://bitqick.com">bitqick.com</a> - Buy Bitcoins instantly for cash<br>
+        &ensp;<a href="https://www.coinjar.com/">coinjar.com</a> - CoinJar allows direct bitcoin purchases on their site<br>
+        &ensp;<a href="https://bittylicious.com/">bittylicious.com</a><br>
+        &ensp;<a href="https://www.google.com/search?q=how+buy+bitcoin">How buy bitcoins</a><br>
+        <div class="green_background"><font style="color: red;">3.</font> Send not less than <font id="min_amount_btc">0.00463318959</font> BTC (~<font id="min_amount_usd">300</font>USD) to bitcoin address: <font style="color:darkred;" id="dest_wallet">sadawdasda122131423412423sddas</font></div><br>
+        <div class="green_background"><font style="color: red;">4.</font> Enter the bitcoin transaction ID(you can find in detailed info about transaction you made):</div>
+        <input type="text" id="transactId" placeholder="Enter transaction ID" name="transactId" style="border: 2px solid red;width: 80%;"><br>
+        (example: 44214efca56ef0397fca5677234892346872368252e44567)<br>
+        <div class="green_background"><font style="color: red;">5.</font> Enter Query code from programm:</div>
+        <input type="text" id="queryCode" placeholder="Enter Query code" name="queryCode" style="border: 2px solid red;width: 80%;"><br>
+        (example: y88SzcbG7DXbkIEsv1a3F_TpPNpInEKsvdeOH89e-_aX9z11FEld36hv_KLdudAYUNWIqYio1gystdSb7WcEQQ2DeJZdJQ1xuLDSGkldRGdOrcexWbbGyK-7xnGiCtCzqo86F79ga1H_h6yNcNOBti28PD2rITc3QUQivCgePYk)<br>
+        <div class="green_background"><font style="color: red;">6.</font> Enter text from captha image(case sensitivity)</div><br>
+        <div id="captchaImage"><img src="captcha.php"/></div>
+        <input type="text" id="captchaText" placeholder="Enter captcha text" name="captchaText" style="border: 2px solid red;width:50%;">
+        <button onclick="UpdateCaptha();" style="height: 23px; background-image: linear-gradient(-180deg, #d78800, #cd4f10);">Get new captcha</button><br>
+        <div class="green_background"><font style="color: red;">7.</font> Please check the payment information and click "Buy key for decrypt"</div><br>
+        <div align="center"><button onclick="BuyKey();" style="height: 35px; font: 27px Arial bold;">Buy key for decrypt</button></div><br>
+        <div style="background-color: #C7ff96; color: red; font: 32px Arial bold;" id="decryptCode"></div>
+</body>
+</html>

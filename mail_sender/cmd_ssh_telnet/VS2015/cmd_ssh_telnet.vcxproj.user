@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LocalDebuggerCommandArguments>-r -d -s -b -pt 23 -pt 2323 -ps 22 -ps 2222 -a "192.168.1.86 23 user:gam8967" -v 300 -n -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds_arch.sh" -p "echo 678" -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds.sh"</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LocalDebuggerCommandArguments>-r -d -s -b -pt 23 -pt 2323 -ps 22 -ps 2222 -a "192.168.1.86 23 user:gam8967" -v 300 -n -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds_arch.sh" -p "echo 678" -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds.sh"</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LocalDebuggerCommandArguments>-r -d -s -b -pt 23 -pt 2323 -ps 22 -ps 2222 -a "192.168.1.86 23 user:gam8967" -v 300 -n -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds_arch.sh" -p "echo 678" -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds.sh"</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LocalDebuggerCommandArguments>-r -d -s -b -pt 23 -pt 2323 -ps 22 -ps 2222 -a "192.168.1.86 23 user:gam8967" -v 300 -n -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds_arch.sh" -p "echo 678" -f "C:\Users\I\Documents\Visual Studio 2015\Projects\cmd_ssh_telnet\cmds.sh"</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+</Project>

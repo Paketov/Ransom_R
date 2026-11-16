@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LocalDebuggerCommandArguments>-s "Test mail SSL" -b "Message body" -a "document:C:\Users\I\Desktop\backup_r\bin_r\1.exe" -S smtp-security=starttls -S smtp-read-write-timeout=20 -S smtp-connect-timeout=8 -S smtp-flag=no-cert-verify -S lproxy-server=192.168.1.86 -S lproxy-port=1083 -S smtp-from=user@testPC -S smtp-server=192.168.1.86 -S smtp-port=25 user@pc</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LocalDebuggerCommandArguments>-s "Test mail SSL" -b "Message body" -a "document:C:\Users\I\Desktop\backup_r\bin_r\1.exe" -S smtp-security=starttls -S smtp-read-write-timeout=20 -S smtp-connect-timeout=8 -S smtp-flag=no-cert-verify -S lproxy-server=192.168.1.86 -S lproxy-port=1083 -S smtp-from=user@testPC -S smtp-server=192.168.1.86 -S smtp-port=25 user@pc</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LocalDebuggerCommandArguments>-s "Test mail SSL" -b "Message body" -a "document:C:\Users\I\Desktop\backup_r\bin_r\1.exe" -S smtp-security=starttls -S smtp-read-write-timeout=20 -S smtp-connect-timeout=8 -S smtp-flag=no-cert-verify -S lproxy-server=192.168.1.86 -S lproxy-port=1083 -S smtp-from=user@testPC -S smtp-server=192.168.1.86 -S smtp-port=25 user@pc</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LocalDebuggerCommandArguments>-s "Test mail SSL" -b "Message body" -a "document:C:\Users\I\Desktop\backup_r\bin_r\1.exe" -S smtp-security=starttls -S smtp-read-write-timeout=20 -S smtp-connect-timeout=8 -S smtp-flag=no-cert-verify -S lproxy-server=192.168.1.86 -S lproxy-port=1083 -S smtp-from=user@testPC -S smtp-server=192.168.1.86 -S smtp-port=25 user@pc</LocalDebuggerCommandArguments>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+</Project>

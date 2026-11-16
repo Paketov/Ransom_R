@@ -1,0 +1,58 @@
+ransomware example
+https://www.crowdstrike.com/cybersecurity-101/ransomware/ransomware-examples/
+https://www.upguard.com/blog/ransomware-examples - Transaction id 
+https://duckduckgo.com/?q=ransomware+examples&ia=web - Search engine request
+https://getcssscan.com/css-buttons-examples - css button examples
+https://www.bleepingcomputer.com/virus-removal/cryptowall-ransomware-information - Crypto Wall ransomware
+https://www.pcrisk.com/removal-guides/7844-cryptowall-virus  - Crypto Wall ransomware
+https://www.rapid7.com/blog/post/2024/02/05/exploring-the-not-so-secret-code-of-blackhunt-ransomware-2/ - BlackHunt ransomware
+https://github.com/a0zhar/babukv3 - babuk sources on github
+https://github.com/topics/ransomware-source-code - some ransome sources
+https://duckduckgo.com/?q=ransomware+sources+github&ia=web - Ransomware request
+https://duckduckgo.com/?q=ransomware+github&ia=web - Ransomware request
+
+
+https://xakep.ru/2021/01/29/viruses-entropy/ - about entropy
+https://xakep.ru/2019/08/06/carbanak/ - Example 
+https://xakep.ru/2011/05/26/55558/
+https://xakep.ru/2011/07/28/56349/ - Manage bot over DNS
+https://xakep.ru/2011/03/09/54790/ - About polimorph
+https://xakep.ru/2010/08/07/54469/ - Code mutate when compile
+https://xakep.ru/2005/09/20/28092/ - About DLL ijection!!!!!
+https://xakep.ru/2017/03/28/reversing-malware-tutorial-part4/ - Reversing some viruses
+https://xakep.ru/2016/12/08/reversing-malware-tutorial-part1/ - Reversing some viruses and about analys PE
+https://xakep.ru/2018/07/06/new-rakhni/ - Interesting cryptor/mainer
+https://xakep.ru/2017/03/07/cryptolockers/ - Some someware analysys
+https://xakep.ru/2017/09/01/new-locky-campaigns/ - About locky cripto locker
+
+net view /all - command for view all shared folders
+net session - command for view current smb sessions
+https://wasm.in
+Kaspersky PDM
+
+https://idafchev.github.io/blog/petya_ransomware_analysis/ - about SMB enumeration in Petya vir
+https://serverfault.com/questions/10590/how-to-get-a-list-of-all-ip-addresses-and-ideally-device-names-on-a-lan - about LAN scan
+
+
+https://bitmix.money/ - bitcoin mixer
+https://getproxylist.com/ - API for get proxy list (also purchase an API key)
+https://github.com/proxifly/free-proxy-list - proxy list basically HTTP
+https://duckduckgo.com/?q=get+list+proxy+in+json&ia=web - request to get sites with proxy list
+
+
+https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setendoffile - about truncate file(SetEndOfFile)
+https://learn.microsoft.com/en-us/windows/win32/fileio/truncating-or-extending-files - Also about truncate file
+C++ winapi truncate file size
+https://duckduckgo.com/?q=windows+delete+all+volume+shadow+copy&ia=web - Query about delete shadow copies
+https://stackoverflow.com/questions/18180060/how-to-zip-a-file-using-cmd-line - About zip files
+https://github.com/nand0san/av_detect/blob/main/main.cpp - List of anti-viruses detect on C++
+
+https://stackoverflow.com/questions/2883925/how-to-execute-a-exe-program-by-php-script - about how run exe from php script in linux
+    sudo cp -R ~/.wine /var/www
+    sudo chown -R www-data.www-data /var/www/.wine
+
+
+
+
+
+
