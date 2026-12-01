@@ -21,8 +21,10 @@ export a=$(uname -m)
 #else
 	#if [ -x /bin ]
 		#arch $march /bin/echo
+		#synch
 	#elseif [ -x /system/bin ]
 		#arch $march /system/bin/echo
+		#synch
 	#else
 		#set $march "none"
 	#endif

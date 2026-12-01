@@ -30,8 +30,8 @@ extern "C" {
 		CMD_EXIT,
 		CMD_SET,
 		CMD_LRECV,
-		CMD_MLTSES //Max Live Time Session
-
+		CMD_MLTSES, //Max Live Time Session
+		CMD_SYNCH	//Synchronization enter commands
 
 	}cmd_type;
 

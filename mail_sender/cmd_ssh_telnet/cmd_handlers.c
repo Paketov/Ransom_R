@@ -175,6 +175,11 @@ typedef struct cmd_handler_data_t {
 			char is_ctrl_c_sended;
 			long long start_skip;
 		} arch;
+
+		struct {
+			char is_cmd_sended;
+			char str[32];
+		} synch;
 	};
 
 	int rdbuf_sz;
@@ -201,14 +206,13 @@ static int cmd_str_replace_args(scanner_connection* conn, char* dest, int* dest_
 //Handlers
 
 static int cmd_open_handler(scanner_connection* conn) {
-	conn->user_data_for_handlers = malloc(sizeof(cmd_handler_data_t));
-	memset(conn->user_data_for_handlers, 0, sizeof(cmd_handler_data_t));
+	conn->user_data_for_handlers = fastalloc_calloc(sizeof(cmd_handler_data_t));
 	((cmd_handler_data_t*)conn->user_data_for_handlers)->rdbuf[0] = '\0';
 	return 0;
 }
 
 
-static int cmd_write_handler(scanner_connection* conn, void const*  _Buf, unsigned int _MaxCharCount) {
+static int cmd_write_handler(scanner_connection* conn, void const* _Buf, unsigned int _MaxCharCount) {
 	cmd_handler_data_t* conn_data = (cmd_handler_data_t*)conn->user_data_for_handlers;
 
 	if (conn_data->cmd_index == -1) {
@@ -245,6 +249,10 @@ static int cmd_write_handler(scanner_connection* conn, void const*  _Buf, unsign
 			(
 				conn_data->cur_cmd->type == CMD_GET_ARCH &&
 				conn_data->arch.is_cmd_sended
+			) ||
+			(
+				conn_data->cur_cmd->type == CMD_SYNCH &&
+				conn_data->synch.is_cmd_sended
 			)
 		)
 	) {
@@ -406,6 +414,23 @@ lbl_continue1:
 				}
 			}
 		} break;
+		case CMD_SYNCH: {
+			if (conn_data->synch.is_cmd_sended) {
+				int l = strlen(conn_data->synch.str);
+				if (conn_data->rdbuf_sz >= l) {
+					/*Is have synchronization string, then set to next cmd */
+					int str_offset = util_memsearch(conn_data->rdbuf, conn_data->rdbuf_sz, conn_data->synch.str, l);
+					if (str_offset == -1) {
+						if (conn_data->rdbuf_sz >= (sizeof(conn->rdbuf) - 1)) {
+							conn_data->rdbuf_sz -= 1;
+							memmove(conn_data->rdbuf, conn_data->rdbuf + 1, conn_data->rdbuf_sz);
+						}
+						break;
+					}
+					set_next_cmd(conn_data);
+				}
+			}
+		} break;
 		}
 	}
 	lbl_exit:
@@ -436,6 +461,9 @@ static void command_init(cmd_handler_data_t* conn_data) {
 		conn_data->arch.is_cmd_sended = 0;
 		conn_data->arch.is_var_setted = 0;
 		conn_data->arch.is_ctrl_c_sended = 0;
+		break;
+	case CMD_SYNCH:
+		conn_data->synch.is_cmd_sended = 0;
 		break;
 	}
 }
@@ -855,11 +883,28 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 		conn->max_live_time_ses = conn_data->cur_cmd->mltses.wait_sec;
 		set_next_cmd(conn_data);
 	} break;
+	case CMD_SYNCH: {
+		if (!conn_data->synch.is_cmd_sended) {
+			int id = rand() * rand() + rand();
+			snprintf(conn_data->synch.str, sizeof(conn_data->synch.str) - 1, "synch_%i", id);
+			conn_data->synch.str[sizeof(conn_data->synch.str) - 1] = '\0';
+			cmd_printf_to_buf(conn_data, "echo -ne '");
+			for (int i = 0; conn_data->synch.str[i]; i++)
+				cmd_printf_to_buf(conn_data, "\\x%02x", (unsigned int)((unsigned char)conn_data->synch.str[i]));
+			cmd_printf_to_buf(conn_data, "'\n");
+
+			int ret = cmd_wrbuf_flush(conn_data, _DstBuf, _MaxCharCount);
+			conn_data->synch.is_cmd_sended = 1;
+			conn_data->rdbuf_sz = 0;
+			conn_data->rdbuf[0] = '\0';
+			return ret;
+		}
+		goto lbl_exit_eintr;
+	} break;
 	}
 lbl_exit_eintr:
 	errno = EINTR;
 	return -1;
-
 }
 
 
@@ -885,7 +930,7 @@ static int cmd_close_handler(scanner_connection* conn) {
 	}
 
 	if (conn_data != NULL)
-		free(conn_data);
+		fastalloc_free(sizeof(*conn_data), conn_data);
 	return 0;
 }
 
@@ -1060,6 +1105,10 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 					//syntax: #goto <label for goto>
 					type = CMD_GOTO;
 					s = c + (sizeof("goto") - 1);
+				} else if (strncmp(c, "synch", sizeof("synch") - 1) == 0) {
+					//syntax: #synch
+					type = CMD_SYNCH;
+					s = c + (sizeof("synch") - 1);
 				}
 				for (; (c < m) && (*c == '\n' || *c == '\r'); c++);
 			}
@@ -1069,10 +1118,9 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 		}
 		t = *c;
 		*c = '\0';
-		if (c > s || type == CMD_ELSE || type == CMD_END_IF || type == CMD_EXIT) {
+		if (c > s || type == CMD_ELSE || type == CMD_END_IF || type == CMD_SYNCH || type == CMD_EXIT) {
 			cmds = realloc(cmds, (count_cmds + 3) * sizeof(cmds[0]));
-			cmds[count_cmds] = malloc(sizeof(cmd_file_or_programm_t));
-			memset(cmds[count_cmds], 0, sizeof(cmd_file_or_programm_t));
+			cmds[count_cmds] = fastalloc_calloc(sizeof(cmd_file_or_programm_t));
 
 			switch (cmds[count_cmds]->type = type) {
 			case CMD_SEND_FILE: {
@@ -1087,8 +1135,8 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 						goto lbl_out;
 					}
 					*re = '\0';
-					cmds[count_cmds]->send_file.local_src_file = strdup(lb);
-					cmds[count_cmds]->send_file.remote_dst_file = strdup(rb);
+					cmds[count_cmds]->send_file.local_src_file = fastalloc_strdup16(lb);
+					cmds[count_cmds]->send_file.remote_dst_file = fastalloc_strdup16(rb);
 				} break;
 			case CMD_PROGRAMM: {
 					char *lb, *le, *argsb, *argse;
@@ -1107,11 +1155,11 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 					for (; (argse < m) && *argse != '\n' && *argse != '\r' && *argse != '\0'; argse++);
 					if (argse > argsb) {
 						*argse = '\0';
-						cmds[count_cmds]->run_local_programm.args = strdup(argsb);
+						cmds[count_cmds]->run_local_programm.args = fastalloc_strdup16(argsb);
 					} else {
-						cmds[count_cmds]->run_local_programm.args = strdup("");
+						cmds[count_cmds]->run_local_programm.args = fastalloc_strdup16("");
 					}
-					cmds[count_cmds]->run_local_programm.path = strdup(lb);
+					cmds[count_cmds]->run_local_programm.path = fastalloc_strdup16(lb);
 				} break;
 			case CMD_GET_ARCH: {
 				char* bvar, *evar, *rb, *re;
@@ -1133,8 +1181,8 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 					rb = "/bin/echo"; /* by default */
 				}
 				*evar = '\0';
-				cmds[count_cmds]->arch.var_name = strdup(bvar);
-				cmds[count_cmds]->arch.remote_binary = strdup(rb);
+				cmds[count_cmds]->arch.var_name = fastalloc_strdup16(bvar);
+				cmds[count_cmds]->arch.remote_binary = fastalloc_strdup16(rb);
 				} break;
 			case CMD_IF: 
 			case CMD_ELSEIF: {
@@ -1160,7 +1208,7 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 						goto lbl_out;
 					}
 					*evar = '\0';
-					cmds[count_cmds]->if_cond.cond = strdup(bvar);
+					cmds[count_cmds]->if_cond.cond = fastalloc_strdup16(bvar);
 				} break;
 			case CMD_ELSE:
 			case CMD_END_IF:
@@ -1209,8 +1257,8 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 					goto lbl_out;
 				}
 				*re = '\0';
-				cmds[count_cmds]->set.dst = strdup(lb);
-				cmds[count_cmds]->set.src = strdup(rb);
+				cmds[count_cmds]->set.dst = fastalloc_strdup16(lb);
+				cmds[count_cmds]->set.src = fastalloc_strdup16(rb);
 			} break;
 			case CMD_LRECV: {
 				char* bvar, *evar;
@@ -1247,7 +1295,7 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 					goto lbl_out;
 				}
 				*evar = '\0';
-				cmds[count_cmds]->label.val = strdup(bvar);
+				cmds[count_cmds]->label.val = fastalloc_strdup16(bvar);
 			} break;
 			case CMD_GOTO: {
 				char* bvar, *evar;
@@ -1262,12 +1310,14 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 					goto lbl_out;
 				}
 				*evar = '\0';
-				cmds[count_cmds]->goto_label.val = strdup(bvar);
+				cmds[count_cmds]->goto_label.val = fastalloc_strdup16(bvar);
 			} break;
+			case CMD_SYNCH:
+				break;
 			default: { //CMD_COMMAND
 				int len;
 				if (*((uint16_t*)s) == *((uint16_t*)"##")) { /* skip comment. not send to remote side */
-					free(cmds[count_cmds]);
+					fastalloc_free(sizeof(*(cmds[count_cmds])),cmds[count_cmds]);
 					goto lbl_to_next_cmd;
 				} else {
 					for (len = 0; s[len] != '\0'; len++);

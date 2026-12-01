@@ -4,6 +4,7 @@
 	sudo su
 	#write $__pass
 	su
+	#synch
 #endif
 
 #if [ -x /var/tmp ]
