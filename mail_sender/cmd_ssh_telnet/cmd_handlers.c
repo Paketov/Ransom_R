@@ -427,6 +427,8 @@ lbl_continue1:
 						}
 						break;
 					}
+					conn_data->rdbuf_sz -= str_offset;
+					memmove(conn_data->rdbuf, conn_data->rdbuf + str_offset, conn_data->rdbuf_sz);
 					set_next_cmd(conn_data);
 				}
 			}
@@ -886,7 +888,7 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 	case CMD_SYNCH: {
 		if (!conn_data->synch.is_cmd_sended) {
 			int id = rand() * rand() + rand();
-			snprintf(conn_data->synch.str, sizeof(conn_data->synch.str) - 1, "synch_%i", id);
+			snprintf(conn_data->synch.str, sizeof(conn_data->synch.str) - 1, "synch_%u", (unsigned int)id);
 			conn_data->synch.str[sizeof(conn_data->synch.str) - 1] = '\0';
 			cmd_printf_to_buf(conn_data, "echo -ne '");
 			for (int i = 0; conn_data->synch.str[i]; i++)
