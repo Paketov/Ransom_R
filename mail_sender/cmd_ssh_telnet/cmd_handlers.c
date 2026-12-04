@@ -579,7 +579,8 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 		if(
 			prompt_ending != -1 ||
 			conn_data->cur_cmd->type == CMD_PROGRAMM ||
-			conn_data->cur_cmd->type == CMD_WRITE
+			conn_data->cur_cmd->type == CMD_WRITE ||
+			conn_data->cur_cmd->type == CMD_SYNCH
 		) 
 			return _MaxCharCount;
 		goto lbl_exit_eintr;
@@ -592,7 +593,8 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 	if (
 		prompt_ending == -1 &&
 		conn_data->cur_cmd->type != CMD_PROGRAMM && 
-		conn_data->cur_cmd->type != CMD_WRITE
+		conn_data->cur_cmd->type != CMD_WRITE &&
+		conn_data->cur_cmd->type != CMD_SYNCH
 	) {
 		goto lbl_exit_eintr;
 	}
