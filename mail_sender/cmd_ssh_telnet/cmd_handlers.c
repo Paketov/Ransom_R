@@ -421,10 +421,9 @@ lbl_continue1:
 					/*Is have synchronization string, then set to next cmd */
 					int str_offset = util_memsearch(conn_data->rdbuf, conn_data->rdbuf_sz, conn_data->synch.str, l);
 					if (str_offset == -1) {
-						if (conn_data->rdbuf_sz >= (sizeof(conn->rdbuf) - 1)) {
-							conn_data->rdbuf_sz -= 1;
-							memmove(conn_data->rdbuf, conn_data->rdbuf + 1, conn_data->rdbuf_sz);
-						}
+						int s = conn_data->rdbuf_sz;
+						conn_data->rdbuf_sz = l;
+						memmove(conn_data->rdbuf, conn_data->rdbuf + s - l, l);
 						break;
 					}
 					conn_data->rdbuf_sz -= str_offset;
