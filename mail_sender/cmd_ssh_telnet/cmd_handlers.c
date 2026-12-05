@@ -578,8 +578,7 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 		if(
 			prompt_ending != -1 ||
 			conn_data->cur_cmd->type == CMD_PROGRAMM ||
-			conn_data->cur_cmd->type == CMD_WRITE ||
-			conn_data->cur_cmd->type == CMD_SYNCH
+			conn_data->cur_cmd->type == CMD_WRITE
 		) 
 			return _MaxCharCount;
 		goto lbl_exit_eintr;
@@ -592,8 +591,7 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 	if (
 		prompt_ending == -1 &&
 		conn_data->cur_cmd->type != CMD_PROGRAMM && 
-		conn_data->cur_cmd->type != CMD_WRITE &&
-		conn_data->cur_cmd->type != CMD_SYNCH
+		conn_data->cur_cmd->type != CMD_WRITE
 	) {
 		goto lbl_exit_eintr;
 	}
@@ -1025,7 +1023,7 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 		if (file_read(in_file, buf, file_size) < file_size)
 			goto lbl_out;
 		fd_close(in_file);
-	}else if (cmd_string != NULL) {
+	} else if (cmd_string != NULL) {
 		file_size = strlen(cmd_string);
 		buf = malloc(file_size + 20);
 		if (buf == NULL)
@@ -1042,300 +1040,302 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 	m = c + file_size;
 
 	for (; c < m;) {
-		for (; (c < m) && (*c == '\n' || *c == '\r' || *c == ' ' || *c == '\t');c++);
+		for (; (c < m) && (*c == ' ' || *c == '\t'); c++);
 		s = c;
 		cmd_type type = CMD_COMMAND;
-		for (; c < m; c++) {
-			if ((s == c) && (*c == '#')) { //is have comment on new line
-				c++;
-				if (c >= m)
-					break;
-				if (strncmp(c, "run", sizeof("run") - 1) == 0) { //used programm for send or recive commands
-					//syntax: #run <local programm for run> <arg 0>...<arg n>
-					type = CMD_PROGRAMM;
-					s = c + (sizeof("run") - 1);
-				}else if (strncmp(c, "send", sizeof("send") - 1) == 0) { //used for send file to remote machine via echo
-					//syntax: #send <local source file> <remote dest file>
-					type = CMD_SEND_FILE;
-					s = c + (sizeof("send") - 1);
-				} else if (strncmp(c, "arch", sizeof("arch") - 1) == 0) { //used for get remote computer architecture
-					//syntax: #arch <remote env var name> [<path to binary from get arch>]
-					type = CMD_GET_ARCH; //uname -m 
-										 //type uname #if program not exist
-										// if [ -x /bin/uname ]
-					s = c + (sizeof("arch") - 1);//https://unix.stackexchange.com/questions/12453/how-to-determine-linux-kernel-architecture
-				} else if (strncmp(c, "if", sizeof("if") - 1) == 0) {
-					//syntax: #if [cmp expression]
-					type = CMD_IF;
-					s = c + (sizeof("if") - 1);
-				} else if (strncmp(c, "elseif", sizeof("elseif") - 1) == 0) {
-					//syntax: #elseif [cmp expression]
-					type = CMD_ELSEIF;
-					s = c + (sizeof("elseif") - 1);
-				} else if (strncmp(c, "else", sizeof("else") - 1) == 0) {
-					//syntax: #else
-					type = CMD_ELSE;
-					s = c + (sizeof("else") - 1);
-				} else if (strncmp(c, "endif", sizeof("endif") - 1) == 0) {
-					//syntax: #endif
-					type = CMD_END_IF;
-					s = c + (sizeof("endif") - 1);
-				} else if (strncmp(c, "write", sizeof("write") - 1) == 0) {
-					//syntax: #write <string for write to remote side>
-					type = CMD_WRITE;
-					s = c + (sizeof("write") - 1);
-				} else if (strncmp(c, "exit", sizeof("exit") - 1) == 0) {
-					//syntax: #exit <strings for print> 
-					type = CMD_EXIT;
-					s = c + (sizeof("exit") - 1);
-				} else if (strncmp(c, "set", sizeof("set") - 1) == 0) {
-					//syntax: #set <dest var> <source value> 
-					type = CMD_SET;
-					s = c + (sizeof("set") - 1);
-				} else if (strncmp(c, "lrecv", sizeof("lrecv") - 1) == 0) {
-					//syntax: #lrecv <time sec for last recv time> 
-					type = CMD_LRECV;
-					s = c + (sizeof("lrecv") - 1);
-				} else if (strncmp(c, "mltses", sizeof("mltses") - 1) == 0) {
-					//syntax: #mltses <time sec for max session live time> 
-					type = CMD_MLTSES;
-					s = c + (sizeof("mltses") - 1);
-				} else if (strncmp(c, "label", sizeof("label") - 1) == 0) {
-					//syntax: #label <label for goto>
-					type = CMD_LABEL;
-					s = c + (sizeof("label") - 1);
-				} else if (strncmp(c, "goto", sizeof("goto") - 1) == 0) {
-					//syntax: #goto <label for goto>
-					type = CMD_GOTO;
-					s = c + (sizeof("goto") - 1);
-				} else if (strncmp(c, "synch", sizeof("synch") - 1) == 0) {
-					//syntax: #synch
-					type = CMD_SYNCH;
-					s = c + (sizeof("synch") - 1);
-				}
-				for (; (c < m) && (*c == '\n' || *c == '\r'); c++);
-			}
-			if (*c == '\n' || *c == '\r') {
+		if (*c == '#') {
+			c++;
+			if (c >= m)
 				break;
+
+			if (strncmp(c, "run", sizeof("run") - 1) == 0) { //used programm for send or recive commands
+				//syntax: #run <local programm for run> <arg 0>...<arg n>
+				type = CMD_PROGRAMM;
+				s = c + (sizeof("run") - 1);
+			} else if (strncmp(c, "send", sizeof("send") - 1) == 0) { //used for send file to remote machine via echo
+				//syntax: #send <local source file> <remote dest file>
+				type = CMD_SEND_FILE;
+				s = c + (sizeof("send") - 1);
+			} else if (strncmp(c, "arch", sizeof("arch") - 1) == 0) { //used for get remote computer architecture
+				//syntax: #arch <remote env var name> [<path to binary from get arch>]
+				type = CMD_GET_ARCH; //uname -m 
+									 //type uname #if program not exist
+									 // if [ -x /bin/uname ]
+				s = c + (sizeof("arch") - 1);//https://unix.stackexchange.com/questions/12453/how-to-determine-linux-kernel-architecture
+			} else if (strncmp(c, "if", sizeof("if") - 1) == 0) {
+				//syntax: #if [cmp expression]
+				type = CMD_IF;
+				s = c + (sizeof("if") - 1);
+			} else if (strncmp(c, "elseif", sizeof("elseif") - 1) == 0) {
+				//syntax: #elseif [cmp expression]
+				type = CMD_ELSEIF;
+				s = c + (sizeof("elseif") - 1);
+			} else if (strncmp(c, "else", sizeof("else") - 1) == 0) {
+				//syntax: #else
+				type = CMD_ELSE;
+				s = c + (sizeof("else") - 1);
+			} else if (strncmp(c, "endif", sizeof("endif") - 1) == 0) {
+				//syntax: #endif
+				type = CMD_END_IF;
+				s = c + (sizeof("endif") - 1);
+			} else if (strncmp(c, "write", sizeof("write") - 1) == 0) {
+				//syntax: #write <string for write to remote side>
+				type = CMD_WRITE;
+				s = c + (sizeof("write") - 1);
+			} else if (strncmp(c, "exit", sizeof("exit") - 1) == 0) {
+				//syntax: #exit <strings for print> 
+				type = CMD_EXIT;
+				s = c + (sizeof("exit") - 1);
+			} else if (strncmp(c, "set", sizeof("set") - 1) == 0) {
+				//syntax: #set <dest var> <source value> 
+				type = CMD_SET;
+				s = c + (sizeof("set") - 1);
+			} else if (strncmp(c, "lrecv", sizeof("lrecv") - 1) == 0) {
+				//syntax: #lrecv <time sec for last recv time> 
+				type = CMD_LRECV;
+				s = c + (sizeof("lrecv") - 1);
+			} else if (strncmp(c, "mltses", sizeof("mltses") - 1) == 0) {
+				//syntax: #mltses <time sec for max session live time> 
+				type = CMD_MLTSES;
+				s = c + (sizeof("mltses") - 1);
+			} else if (strncmp(c, "label", sizeof("label") - 1) == 0) {
+				//syntax: #label <label for goto>
+				type = CMD_LABEL;
+				s = c + (sizeof("label") - 1);
+			} else if (strncmp(c, "goto", sizeof("goto") - 1) == 0) {
+				//syntax: #goto <label for goto>
+				type = CMD_GOTO;
+				s = c + (sizeof("goto") - 1);
+			} else if (strncmp(c, "synch", sizeof("synch") - 1) == 0) {
+				//syntax: #synch
+				type = CMD_SYNCH;
+				s = c + (sizeof("synch") - 1);
+			} else {
+				c--;
 			}
 		}
+		for (; (c < m) && (*c != '\n' && *c != '\r'); c++);
 		t = *c;
 		*c = '\0';
-		if (c > s || type == CMD_ELSE || type == CMD_END_IF || type == CMD_SYNCH || type == CMD_EXIT) {
-			cmds = realloc(cmds, (count_cmds + 3) * sizeof(cmds[0]));
-			cmds[count_cmds] = fastalloc_calloc(sizeof(cmd_file_or_programm_t));
 
-			switch (cmds[count_cmds]->type = type) {
-			case CMD_SEND_FILE: {
-					char *lb, *le, *rb, *re;
-					if (!read_file_path_from_string(s, -1, &lb, &le) || (*le == '\0')) {
-						printf("error parse #send in file %s\n", path_to_cmd_file);
-						goto lbl_out;
-					}
-					*le = '\0';
-					if (!read_file_path_from_string(le + 1, -1, &rb, &re)) {
-						printf("error parse #send in file %s\n", path_to_cmd_file);
-						goto lbl_out;
-					}
-					*re = '\0';
-					cmds[count_cmds]->send_file.local_src_file = fastalloc_strdup16(lb);
-					cmds[count_cmds]->send_file.remote_dst_file = fastalloc_strdup16(rb);
-				} break;
-			case CMD_PROGRAMM: {
-					char *lb, *le, *argsb, *argse;
-					if (!read_file_path_from_string(s, -1, &lb, &le)) {
-						printf("error parse #run in file %s\n", path_to_cmd_file);
-						goto lbl_out;
-					}
-					if (*le == '\0') {
-						printf("error parse #run in file %s\n", path_to_cmd_file);
-						goto lbl_out;
-					}
-					*le = '\0';
-					argsb = le + 1;
-					for (; (argsb < m) && (*argsb == ' ' || *argsb == '\t'); argsb++);
-					argse = argsb;
-					for (; (argse < m) && *argse != '\n' && *argse != '\r' && *argse != '\0'; argse++);
-					if (argse > argsb) {
-						*argse = '\0';
-						cmds[count_cmds]->run_local_programm.args = fastalloc_strdup16(argsb);
-					} else {
-						cmds[count_cmds]->run_local_programm.args = fastalloc_strdup16("");
-					}
-					cmds[count_cmds]->run_local_programm.path = fastalloc_strdup16(lb);
-				} break;
-			case CMD_GET_ARCH: {
-				char* bvar, *evar, *rb, *re;
-				bvar = s;
-				for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-				if (*bvar == '\0') {
-					printf("error parse #arch in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-				evar = bvar;
-				for (; (evar < m) && (*evar != ' ' && *evar != '\t' && *evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
-				if (evar == bvar) {
-					printf("error parse #arch in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-				if (read_file_path_from_string(evar, -1, &rb, &re)) {
-					*re = '\0';
-				} else {
-					rb = "/bin/echo"; /* by default */
-				}
-				*evar = '\0';
-				cmds[count_cmds]->arch.var_name = fastalloc_strdup16(bvar);
-				cmds[count_cmds]->arch.remote_binary = fastalloc_strdup16(rb);
-				} break;
-			case CMD_IF: 
-			case CMD_ELSEIF: {
-					char* bvar, *evar;
-					bvar = s;
-					for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-					if (*bvar == '\0') {
-						if (type == CMD_IF) {
-							printf("error parse #if in file: %s\n", path_to_cmd_file);
-						} else {
-							printf("error parse #elseif in file: %s\n", path_to_cmd_file);
-						}
-						goto lbl_out;
-					}
-					evar = bvar;
-					for (; (evar < m) && (*evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
-					if (evar == bvar) {
-						if (type == CMD_IF) {
-							printf("error parse #if in file: %s\n", path_to_cmd_file);
-						} else {
-							printf("error parse #elseif in file: %s\n", path_to_cmd_file);
-						}
-						goto lbl_out;
-					}
-					*evar = '\0';
-					cmds[count_cmds]->if_cond.cond = fastalloc_strdup16(bvar);
-				} break;
-			case CMD_ELSE:
-			case CMD_END_IF:
-						break;
-			case CMD_WRITE: {
-					char* bvar, *evar;
-					bvar = s;
-					for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-					if (*bvar == '\0') {
-						printf("error parse #write in file: %s\n", path_to_cmd_file);
-						goto lbl_out;
-					}
-					evar = bvar;
-					for (; (evar < m) && (*evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
-					if (evar == bvar) {
-						printf("error parse #write in file: %s\n", path_to_cmd_file);
-						goto lbl_out;
-					}
-					*evar = '\0';
-					cmds[count_cmds]->write.len = strlen(bvar) + 1;
-					cmds[count_cmds]->write.val = malloc(cmds[count_cmds]->write.len + 1);
-					strcpy(cmds[count_cmds]->write.val, bvar);
-					strcat(cmds[count_cmds]->write.val, "\n");
-				} break;
-			case CMD_EXIT: {
-					char* bvar, *evar;
-					bvar = s;
-					for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-					evar = bvar;
-					for (; (evar < m) && (*evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
-					*evar = '\0';
-					cmds[count_cmds]->exit.len = strlen(bvar) + 1;
-					cmds[count_cmds]->exit.print_str = malloc(cmds[count_cmds]->exit.len + 1);
-					strcpy(cmds[count_cmds]->exit.print_str, bvar);
-					strcat(cmds[count_cmds]->exit.print_str, "\n");
-			} break;
-			case CMD_SET: {
-				char *lb, *le, *rb, *re;
-				if (!read_file_path_from_string(s, -1, &lb, &le) || (*le == '\0')) {
-					printf("error parse #set in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-				*le = '\0';
-				if (!read_file_path_from_string(le + 1, -1, &rb, &re)) {
-					printf("error parse #set in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
+		cmds = realloc(cmds, (count_cmds + 3) * sizeof(cmds[0]));
+		cmds[count_cmds] = fastalloc_calloc(sizeof(cmd_file_or_programm_t));
+
+		switch (cmds[count_cmds]->type = type) {
+		case CMD_SEND_FILE: {
+			char *lb, *le, *rb, *re;
+			if (!read_file_path_from_string(s, -1, &lb, &le) || (*le == '\0')) {
+				printf("error parse #send in file %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*le = '\0';
+			if (!read_file_path_from_string(le + 1, -1, &rb, &re)) {
+				printf("error parse #send in file %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*re = '\0';
+			cmds[count_cmds]->send_file.local_src_file = fastalloc_strdup16(lb);
+			cmds[count_cmds]->send_file.remote_dst_file = fastalloc_strdup16(rb);
+		} break;
+		case CMD_PROGRAMM: {
+			char *lb, *le, *argsb, *argse;
+			if (!read_file_path_from_string(s, -1, &lb, &le)) {
+				printf("error parse #run in file %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			if (*le == '\0') {
+				printf("error parse #run in file %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*le = '\0';
+			argsb = le + 1;
+			for (; (argsb < m) && (*argsb == ' ' || *argsb == '\t'); argsb++);
+			argse = argsb;
+			for (; (argse < m) && *argse != '\n' && *argse != '\r' && *argse != '\0'; argse++);
+			if (argse > argsb) {
+				*argse = '\0';
+				cmds[count_cmds]->run_local_programm.args = fastalloc_strdup16(argsb);
+			} else {
+				cmds[count_cmds]->run_local_programm.args = fastalloc_strdup16("");
+			}
+			cmds[count_cmds]->run_local_programm.path = fastalloc_strdup16(lb);
+		} break;
+		case CMD_GET_ARCH: {
+			char* bvar, *evar, *rb, *re;
+			bvar = s;
+			for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			if (*bvar == '\0') {
+				printf("error parse #arch in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			evar = bvar;
+			for (; (evar < m) && (*evar != ' ' && *evar != '\t' && *evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
+			if (evar == bvar) {
+				printf("error parse #arch in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			if (read_file_path_from_string(evar, -1, &rb, &re)) {
 				*re = '\0';
-				cmds[count_cmds]->set.dst = fastalloc_strdup16(lb);
-				cmds[count_cmds]->set.src = fastalloc_strdup16(rb);
-			} break;
-			case CMD_LRECV: {
-				char* bvar, *evar;
-				for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-				for (evar = bvar; (evar < m) && (*evar != '\0' && *evar >= '0' && *evar <= '9'); evar++);
-				*evar = '\0';
-				cmds[count_cmds]->lrecv.wait_sec = atoi(bvar);
-				if ((cmds[count_cmds]->lrecv.wait_sec <= 0) || (cmds[count_cmds]->lrecv.wait_sec > (60 * 60))) {
-					printf("error parse #lrecv in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-			} break;
-			case CMD_MLTSES: {
-				char* bvar, *evar;
-				for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-				for (evar = bvar; (evar < m) && (*evar != '\0' && *evar >= '0' && *evar <= '9'); evar++);
-				*evar = '\0';
-				cmds[count_cmds]->mltses.wait_sec = atoi(bvar);
-				if ((cmds[count_cmds]->mltses.wait_sec <= 0) || (cmds[count_cmds]->mltses.wait_sec > (60 * 60 * 2))) {
-					printf("error parse #mltses in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-			} break;
-			case CMD_LABEL: {
-				char* bvar, *evar;
-				for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-				if (*bvar == '\0') {
-					printf("error parse #label in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-				for (evar = bvar; (evar < m) && (*evar != '\0' && *evar != ' ' && *evar != '\t' && *evar != '\n' && *evar != '\r'); evar++);
-				if (evar == bvar) {
-					printf("error parse #label in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-				*evar = '\0';
-				cmds[count_cmds]->label.val = fastalloc_strdup16(bvar);
-			} break;
-			case CMD_GOTO: {
-				char* bvar, *evar;
-				for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
-				if (*bvar == '\0') {
-					printf("error parse #goto in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-				for (evar = bvar; (evar < m) && (*evar != '\0' && *evar != ' ' && *evar != '\t' && *evar != '\n' && *evar != '\r'); evar++);
-				if (evar == bvar) {
-					printf("error parse #goto in file: %s\n", path_to_cmd_file);
-					goto lbl_out;
-				}
-				*evar = '\0';
-				cmds[count_cmds]->goto_label.val = fastalloc_strdup16(bvar);
-			} break;
-			case CMD_SYNCH:
-				break;
-			default: { //CMD_COMMAND
-				int len;
-				if (*((uint16_t*)s) == *((uint16_t*)"##")) { /* skip comment. not send to remote side */
-					fastalloc_free(sizeof(*(cmds[count_cmds])),cmds[count_cmds]);
-					goto lbl_to_next_cmd;
+			} else {
+				rb = "/bin/echo"; /* by default */
+			}
+			*evar = '\0';
+			cmds[count_cmds]->arch.var_name = fastalloc_strdup16(bvar);
+			cmds[count_cmds]->arch.remote_binary = fastalloc_strdup16(rb);
+		} break;
+		case CMD_IF:
+		case CMD_ELSEIF: {
+			char* bvar, *evar;
+			bvar = s;
+			for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			if (*bvar == '\0') {
+				if (type == CMD_IF) {
+					printf("error parse #if in file: %s\n", path_to_cmd_file);
 				} else {
-					for (len = 0; s[len] != '\0'; len++);
-					cmds[count_cmds]->command.val = malloc(len + 3);
-					cmds[count_cmds]->command.len = len;
-					memcpy(cmds[count_cmds]->command.val, s, len + 1);
-					strcat(cmds[count_cmds]->command.val, "\n");
-					cmds[count_cmds]->command.len++;
+					printf("error parse #elseif in file: %s\n", path_to_cmd_file);
 				}
+				goto lbl_out;
 			}
+			evar = bvar;
+			for (; (evar < m) && (*evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
+			if (evar == bvar) {
+				if (type == CMD_IF) {
+					printf("error parse #if in file: %s\n", path_to_cmd_file);
+				} else {
+					printf("error parse #elseif in file: %s\n", path_to_cmd_file);
+				}
+				goto lbl_out;
 			}
-			count_cmds++;
-		lbl_to_next_cmd:;
+			*evar = '\0';
+			cmds[count_cmds]->if_cond.cond = fastalloc_strdup16(bvar);
+		} break;
+		case CMD_ELSE:
+		case CMD_END_IF:
+			break;
+		case CMD_WRITE: {
+			char* bvar, *evar;
+			bvar = s;
+			for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			if (*bvar == '\0') {
+				printf("error parse #write in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			evar = bvar;
+			for (; (evar < m) && (*evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
+			if (evar == bvar) {
+				printf("error parse #write in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*evar = '\0';
+			cmds[count_cmds]->write.len = strlen(bvar) + 1;
+			cmds[count_cmds]->write.val = malloc(cmds[count_cmds]->write.len + 1);
+			strcpy(cmds[count_cmds]->write.val, bvar);
+			strcat(cmds[count_cmds]->write.val, "\n");
+		} break;
+		case CMD_EXIT: {
+			char* bvar, *evar;
+			bvar = s;
+			for (; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			evar = bvar;
+			for (; (evar < m) && (*evar != '\0' && *evar != '\n' && *evar != '\r'); evar++);
+			*evar = '\0';
+			cmds[count_cmds]->exit.len = strlen(bvar) + 1;
+			cmds[count_cmds]->exit.print_str = malloc(cmds[count_cmds]->exit.len + 1);
+			strcpy(cmds[count_cmds]->exit.print_str, bvar);
+			strcat(cmds[count_cmds]->exit.print_str, "\n");
+		} break;
+		case CMD_SET: {
+			char *lb, *le, *rb, *re;
+			if (!read_file_path_from_string(s, -1, &lb, &le) || (*le == '\0')) {
+				printf("error parse #set in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*le = '\0';
+			if (!read_file_path_from_string(le + 1, -1, &rb, &re)) {
+				printf("error parse #set in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*re = '\0';
+			cmds[count_cmds]->set.dst = fastalloc_strdup16(lb);
+			cmds[count_cmds]->set.src = fastalloc_strdup16(rb);
+		} break;
+		case CMD_LRECV: {
+			char* bvar, *evar;
+			for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			for (evar = bvar; (evar < m) && (*evar != '\0' && *evar >= '0' && *evar <= '9'); evar++);
+			*evar = '\0';
+			cmds[count_cmds]->lrecv.wait_sec = atoi(bvar);
+			if ((cmds[count_cmds]->lrecv.wait_sec <= 0) || (cmds[count_cmds]->lrecv.wait_sec > (60 * 60))) {
+				printf("error parse #lrecv in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+		} break;
+		case CMD_MLTSES: {
+			char* bvar, *evar;
+			for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			for (evar = bvar; (evar < m) && (*evar != '\0' && *evar >= '0' && *evar <= '9'); evar++);
+			*evar = '\0';
+			cmds[count_cmds]->mltses.wait_sec = atoi(bvar);
+			if ((cmds[count_cmds]->mltses.wait_sec <= 0) || (cmds[count_cmds]->mltses.wait_sec > (60 * 60 * 2))) {
+				printf("error parse #mltses in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+		} break;
+		case CMD_LABEL: {
+			char* bvar, *evar;
+			for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			if (*bvar == '\0') {
+				printf("error parse #label in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			for (evar = bvar; (evar < m) && (*evar != '\0' && *evar != ' ' && *evar != '\t' && *evar != '\n' && *evar != '\r'); evar++);
+			if (evar == bvar) {
+				printf("error parse #label in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*evar = '\0';
+			cmds[count_cmds]->label.val = fastalloc_strdup16(bvar);
+		} break;
+		case CMD_GOTO: {
+			char* bvar, *evar;
+			for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			if (*bvar == '\0') {
+				printf("error parse #goto in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			for (evar = bvar; (evar < m) && (*evar != '\0' && *evar != ' ' && *evar != '\t' && *evar != '\n' && *evar != '\r'); evar++);
+			if (evar == bvar) {
+				printf("error parse #goto in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+			*evar = '\0';
+			cmds[count_cmds]->goto_label.val = fastalloc_strdup16(bvar);
+		} break;
+		case CMD_SYNCH:
+			break;
+		default: { //CMD_COMMAND
+			int len;
+			if (*((uint16_t*)s) == *((uint16_t*)"##")) { /* skip comment. not send to remote side */
+				fastalloc_free(sizeof(*(cmds[count_cmds])), cmds[count_cmds]);
+				goto lbl_to_next_cmd;
+			} else {
+				for (s--; s >= buf && (*s == ' ' || *s == '\t'); s--);
+				s++;
+				for (len = 0; s[len] != '\0'; len++);
+
+				cmds[count_cmds]->command.val = malloc(len + 3);
+				cmds[count_cmds]->command.len = len;
+				memcpy(cmds[count_cmds]->command.val, s, len + 1);
+				strcat(cmds[count_cmds]->command.val, "\n");
+				cmds[count_cmds]->command.len++;
+			}
+		  }
 		}
+		count_cmds++;
+	lbl_to_next_cmd:;
 		*c = t;
+		if ((c < m) && (*c == '\r')) c++;
+		if ((c < m) && (*c == '\n')) c++;
 	}
 	res = 1;
 lbl_out:

@@ -1,5 +1,3 @@
-
-
 #if ! [ "$USER" = "root" ]
 	sudo su
 	#write $__pass
@@ -15,7 +13,6 @@
 
 echo "$_proxy_port">./_p
 
-##arch $march
 #if [ $__is_win32 -eq 1 ]
 	#set $path_to_lproxy_bin "C:\Users\I\Desktop\mail_sender\bin\lproxy"
 #else
