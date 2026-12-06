@@ -53,7 +53,7 @@ Use some utilites:
 	Example use: \mail_sender\install_in_linux.sh
 	Enter MySQL database IP address, MySQL login and MySQL password.
 
-\mail_sender\install_in_win.bat - install mail sender utils in windows. Installed in "%HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender" path. You need installed MySQL(sudo apt install mysql-server).
+\mail_sender\install_in_win.bat - install mail sender utils in windows. Installed in "C:\mail_sender" path. You need installed MySQL(sudo apt install mysql-server).
 	Also you need python 3.7 or later(sudo apt-get install python3.7). Also you need compiled r.exe versions in \bin_r, configure and run build_all_r.bat in "Developer Command Prompt for VS2015".
 	Example use: \mail_sender\install_in_win.bat
 	Enter MySQL database IP address, MySQL login and MySQL password.
