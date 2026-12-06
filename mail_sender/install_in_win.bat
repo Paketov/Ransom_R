@@ -4,7 +4,7 @@ rem install >= python3.7
 pip install mysql-connector-python
 pip install psutil
 
-set dest_path=%HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender
+set dest_path=C:\mail_sender
 
 mkdir "%dest_path%"
 mkdir "%dest_path%\bin"

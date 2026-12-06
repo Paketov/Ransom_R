@@ -59,7 +59,7 @@ Use some utilites:
 	Enter MySQL database IP address, MySQL login and MySQL password.
 
 -----------when emails sender utils installed-----------
-
+	Need Python 3.7 or later
 On Linux:
 
 /etc/mail_sender/bin/python/parse_emails.py - script for parse and load emails in database. if find .tar.gz then extract and parse it
@@ -73,14 +73,15 @@ On Linux:
 
 On Windows:
 
-%HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender\bin\python\parse_emails.py - script for parse and load emails in database. if find .tar.gz then extract and parse it
-	Example use: python %HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender\bin\python\parse_emails.py "/dir/with/email files"
+C:\mail_sender\bin\python\parse_emails.py - script for parse and load emails in database. if find .tar.gz then extract and parse it
+	Example use: python C:\mail_sender\bin\python\parse_emails.py "/dir/with/email files"
 
-%HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender\bin\start_mail_send.bat - start internet scan and internet sniff for send lproxy on IOT and route email traffic via them.
-	Example use: %HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender\bin\start_mail_send.bat
+C:\mail_sender\bin\start_mail_send.bat - start internet scan and internet sniff for send lproxy on IOT and route email traffic via them.
+	If have restart scanning, then need in C:\mail_sender\bin_r files for send to users via emails.
+	Example use: C:\mail_sender\bin\start_mail_send.bat
 
-%HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender\bin\end_mail_send.sh - end internet scan and internet sniff.
-	Example use: %HOMEDRIVE%\Users\%USERNAME%\Desktop\mail_sender\bin\end_mail_send.sh
+C:\mail_sender\bin\end_mail_send.sh - end internet scan and internet sniff.
+	Example use: C:\mail_sender\bin\end_mail_send.sh
 
 ---------------------for install site------------------
 On Clear Linux Server:

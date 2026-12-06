@@ -14,7 +14,7 @@
 echo "$_proxy_port">./_p
 
 #if [ $__is_win32 -eq 1 ]
-	#set $path_to_lproxy_bin "C:\Users\I\Desktop\mail_sender\bin\lproxy"
+	#set $path_to_lproxy_bin "C:\mail_sender\bin\lproxy"
 #else
 	#set $path_to_lproxy_bin "/etc/mail_sender/bin/lproxy"
 #endif
