@@ -165,9 +165,13 @@ typedef struct cmd_handler_data_t {
 			char is_skip_elseif; /* is skip #elseif statment */
 		} if_cond;
 
+		//struct {
+		//	long long start_waiting;
+		//} write;
+
 		struct {
 			long long start_waiting;
-		} write;
+		} wait;
 
 		struct {
 			char is_cmd_sended;
@@ -193,7 +197,7 @@ typedef struct cmd_handler_data_t {
 cmd_file_or_programm_t** cmds = NULL;
 int count_cmds = 0;
 
-long long write_cmd_wait_millisec = 2 * 1000; //2 seconds
+//long long write_cmd_wait_millisec = 2 * 1000; //2 seconds
 
 static int set_next_cmd(cmd_handler_data_t* conn_data);
 static void command_init(cmd_handler_data_t* conn_data);
@@ -455,9 +459,9 @@ static void command_init(cmd_handler_data_t* conn_data) {
 		conn_data->if_cond.is_true = -1;
 		conn_data->if_cond.is_skip_elseif = 1; /* skip #elseif by default*/
 		break;
-	case CMD_WRITE:
-		conn_data->write.start_waiting = time_millisec();
-		break;
+	//case CMD_WRITE:
+	//	conn_data->write.start_waiting = time_millisec();
+	//	break;
 	case CMD_GET_ARCH:
 		conn_data->arch.is_cmd_sended = 0;
 		conn_data->arch.is_var_setted = 0;
@@ -465,6 +469,9 @@ static void command_init(cmd_handler_data_t* conn_data) {
 		break;
 	case CMD_SYNCH:
 		conn_data->synch.is_cmd_sended = 0;
+		break;
+	case CMD_WAIT:
+		conn_data->wait.start_waiting = time_millisec();
 		break;
 	}
 }
@@ -578,7 +585,8 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 		if(
 			prompt_ending != -1 ||
 			conn_data->cur_cmd->type == CMD_PROGRAMM ||
-			conn_data->cur_cmd->type == CMD_WRITE
+			conn_data->cur_cmd->type == CMD_WRITE ||
+			conn_data->cur_cmd->type == CMD_WAIT
 		) 
 			return _MaxCharCount;
 		goto lbl_exit_eintr;
@@ -591,7 +599,8 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 	if (
 		prompt_ending == -1 &&
 		conn_data->cur_cmd->type != CMD_PROGRAMM && 
-		conn_data->cur_cmd->type != CMD_WRITE
+		conn_data->cur_cmd->type != CMD_WRITE &&
+		conn_data->cur_cmd->type != CMD_WAIT
 	) {
 		goto lbl_exit_eintr;
 	}
@@ -800,8 +809,8 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 		set_next_cmd(conn_data);
 	} break;
 	case CMD_WRITE: {
-		if ((time_millisec() - conn_data->write.start_waiting) <= write_cmd_wait_millisec)
-			goto lbl_exit_eintr;
+		//if ((time_millisec() - conn_data->write.start_waiting) <= write_cmd_wait_millisec)
+		//	goto lbl_exit_eintr;
 		cmd_puts_to_buf(conn_data, conn_data->cur_cmd->write.val, conn_data->cur_cmd->write.len);
 		cmd_buf_replace_args(conn);
 		set_next_cmd(conn_data);
@@ -901,6 +910,11 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 			return ret;
 		}
 		goto lbl_exit_eintr;
+	} break;
+	case CMD_WAIT: {
+		if ((time_millisec() - conn_data->wait.start_waiting) <= conn_data->cur_cmd->wait.wait_millisec)
+			goto lbl_exit_eintr;
+		set_next_cmd(conn_data);
 	} break;
 	}
 lbl_exit_eintr:
@@ -1110,6 +1124,10 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 				//syntax: #synch
 				type = CMD_SYNCH;
 				s = c + (sizeof("synch") - 1);
+			} else if (strncmp(c, "wait", sizeof("wait") - 1) == 0) {
+				//syntax: #wait <time waiting millisec>
+				type = CMD_WAIT;
+				s = c + (sizeof("wait") - 1);
 			} else {
 				c--;
 			}
@@ -1313,6 +1331,17 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 		} break;
 		case CMD_SYNCH:
 			break;
+		case CMD_WAIT: {
+			char* bvar, *evar;
+			for (bvar = s; (bvar < m) && (*bvar == ' ' || *bvar == '\t'); bvar++);
+			for (evar = bvar; (evar < m) && (*evar != '\0' && *evar >= '0' && *evar <= '9'); evar++);
+			*evar = '\0';
+			cmds[count_cmds]->wait.wait_millisec = atoi(bvar);
+			if ((cmds[count_cmds]->wait.wait_millisec <= 0) || (cmds[count_cmds]->wait.wait_millisec >(60 * 60 * 2 * 1000))) {
+				printf("error parse #wait in file: %s\n", path_to_cmd_file);
+				goto lbl_out;
+			}
+		} break;
 		default: { //CMD_COMMAND
 			int len;
 			if (*((uint16_t*)s) == *((uint16_t*)"##")) { /* skip comment. not send to remote side */

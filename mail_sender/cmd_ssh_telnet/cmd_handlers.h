@@ -31,8 +31,8 @@ extern "C" {
 		CMD_SET,
 		CMD_LRECV,
 		CMD_MLTSES, //Max Live Time Session
-		CMD_SYNCH	//Synchronization enter commands
-
+		CMD_SYNCH,	//Synchronization enter commands
+		CMD_WAIT
 	}cmd_type;
 
 	typedef struct cmd_file_or_programm_t {
@@ -81,6 +81,10 @@ extern "C" {
 			struct {
 				unsigned int wait_sec;
 			} mltses;
+
+			struct {
+				unsigned int wait_millisec;
+			} wait;
 
 			struct {
 				char* val;
