@@ -105,7 +105,7 @@ extern "C" {
 	extern cmd_file_or_programm_t** cmds;
 	extern int count_cmds;
 
-	extern long long write_cmd_wait_millisec;
+	//extern long long write_cmd_wait_millisec;
 
 
 
