@@ -586,7 +586,8 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 			prompt_ending != -1 ||
 			conn_data->cur_cmd->type == CMD_PROGRAMM ||
 			conn_data->cur_cmd->type == CMD_WRITE ||
-			conn_data->cur_cmd->type == CMD_WAIT
+			conn_data->cur_cmd->type == CMD_WAIT ||
+			conn_data->cur_cmd->type == CMD_CTRL_C
 		) 
 			return _MaxCharCount;
 		goto lbl_exit_eintr;
@@ -600,7 +601,8 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 		prompt_ending == -1 &&
 		conn_data->cur_cmd->type != CMD_PROGRAMM && 
 		conn_data->cur_cmd->type != CMD_WRITE &&
-		conn_data->cur_cmd->type != CMD_WAIT
+		conn_data->cur_cmd->type != CMD_WAIT &&
+		conn_data->cur_cmd->type != CMD_CTRL_C
 	) {
 		goto lbl_exit_eintr;
 	}
@@ -916,6 +918,14 @@ static int cmd_read_handler(scanner_connection* conn, void* _DstBuf, unsigned in
 			goto lbl_exit_eintr;
 		set_next_cmd(conn_data);
 	} break;
+	case CMD_CTRL_C: {
+		cmd_puts_to_buf(conn_data, "\x03", sizeof("\x03") - 1); /* send ctrl+c */
+		int ret = cmd_wrbuf_flush(conn_data, _DstBuf, _MaxCharCount);
+		conn_data->rdbuf_sz = 0;
+		conn_data->rdbuf[0] = '\0';
+		set_next_cmd(conn_data);
+		return ret;
+	} break;
 	}
 lbl_exit_eintr:
 	errno = EINTR;
@@ -1128,6 +1138,10 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 				//syntax: #wait <time waiting millisec>
 				type = CMD_WAIT;
 				s = c + (sizeof("wait") - 1);
+			} else if (strncmp(c, "ctrlc", sizeof("ctrlc") - 1) == 0) {
+				//syntax: #ctrlc
+				type = CMD_CTRL_C;
+				s = c + (sizeof("ctrlc") - 1);
 			} else {
 				c--;
 			}
@@ -1330,6 +1344,8 @@ int cmd_read_command_file(char* path_to_cmd_file, char* cmd_string) {
 			cmds[count_cmds]->goto_label.val = fastalloc_strdup16(bvar);
 		} break;
 		case CMD_SYNCH:
+			break;
+		case CMD_CTRL_C:
 			break;
 		case CMD_WAIT: {
 			char* bvar, *evar;

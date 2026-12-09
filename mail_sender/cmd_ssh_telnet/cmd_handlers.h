@@ -32,7 +32,8 @@ extern "C" {
 		CMD_LRECV,
 		CMD_MLTSES, //Max Live Time Session
 		CMD_SYNCH,	//Synchronization enter commands
-		CMD_WAIT
+		CMD_WAIT,
+		CMD_CTRL_C
 	}cmd_type;
 
 	typedef struct cmd_file_or_programm_t {
