@@ -7,8 +7,12 @@ For complete bulds some r variants run "Developer Command Prompt for VS2015" and
 console "build_all_r.bat" or "build_all_and_zip.bat" for zip each 
 version (don't forget clear \bin_r folder before compile).
 
+
 Use some utilites:
 -------------------r utils-------------------
+
+for compile randomized r you need run /build_all_r.bat in Developer Command Prompt for VS2015. Compiled versions
+of r placed in \bin_r
 
 \bin\r_config.exe - for randomize each version of r. Creates config.h in r project directory (\r\config.h). 
 	Needed r project directory in last argument. For detail info just run without arguments.
@@ -41,16 +45,27 @@ Use some utilites:
 
 -------------------emails sender utils-------------------
 
-\mail_sender\build_all_linux.sh - compile all mail sender utilites. You need g++ and gcc for compile(apt-get install -y gcc g++)
+First you need some external utilites:
+On Windows you need WinPcap. Download it and install.
+On Windows and Linux you need python 3.7 or later.
+	On linux type in terminal: sudo apt install python3.7
+	On Windows go to python page download it and install.
+Also you need mysql on Windows or Linux. 
+	On linux type in terminal: sudo apt install mysql-server
+	On Windows go to mysql page download it and install.
+
+For send emails you need compile some randomized r in /bin_r (randomized versions r copy when \install_in_win.bat or /install_in_linux.sh)
+
+/mail_sender/build_all_linux.sh - compile all mail sender utilites. You need g++ and gcc for compile(apt-get install -y gcc g++)
 	Example use: \mail_sender\build_all_linux.sh
 
 \mail_sender\build_all_win.bat - compile all mail sender utilites. You need Visual Studio 2015 or later version. 
   Run it only in "Developer Command Prompt for VS2015" or later ver.
 	Example use: \mail_sender\build_all_win.bat
 
-\mail_sender\install_in_linux.sh - install mail sender utils in linux(need root priveleges). Installed in "/etc/mail_sender" path. You need installed MySQL(sudo apt install mysql-server).
+/mail_sender/install_in_linux.sh - install mail sender utils in linux(need root priveleges). Installed in "/etc/mail_sender" path. You need installed MySQL(sudo apt install mysql-server).
 	Also you need python 3.7 or later(sudo apt-get install python3.7). Also you need compiled r.exe versions in \bin_r, configure and run build_all_r.bat in "Developer Command Prompt for VS2015".
-	Example use: \mail_sender\install_in_linux.sh
+	Example use: sudo /mail_sender/install_in_linux.sh
 	Enter MySQL database IP address, MySQL login and MySQL password.
 
 \mail_sender\install_in_win.bat - install mail sender utils in windows. Installed in "C:\mail_sender" path. You need installed MySQL(sudo apt install mysql-server).
@@ -59,17 +74,17 @@ Use some utilites:
 	Enter MySQL database IP address, MySQL login and MySQL password.
 
 -----------when emails sender utils installed-----------
-	Need Python 3.7 or later
+	
 On Linux:
 
 /etc/mail_sender/bin/python/parse_emails.py - script for parse and load emails in database. if find .tar.gz then extract and parse it
 	Example use: python /etc/mail_sender/bin/python/parse_emails.py "/dir/with/email files"
 
 /etc/mail_sender/bin/start_mail_send.sh - start internet scan and internet sniff for send lproxy on IOT and route email traffic via them.
-	Example use: /etc/mail_sender/bin/start_mail_send.sh
+	Example use: sudo /etc/mail_sender/bin/start_mail_send.sh
 
 /etc/mail_sender/bin/end_mail_send.sh - end internet scan and internet sniff.
-	Example use: /etc/mail_sender/bin/end_mail_send.sh
+	Example use: sudo /etc/mail_sender/bin/end_mail_send.sh
 
 On Windows:
 
@@ -80,8 +95,8 @@ C:\mail_sender\bin\start_mail_send.bat - start internet scan and internet sniff 
 	If have restart scanning, then need in C:\mail_sender\bin_r files for send to users via emails.
 	Example use: C:\mail_sender\bin\start_mail_send.bat
 
-C:\mail_sender\bin\end_mail_send.sh - end internet scan and internet sniff.
-	Example use: C:\mail_sender\bin\end_mail_send.sh
+C:\mail_sender\bin\end_mail_send.bat - end internet scan and internet sniff.
+	Example use: C:\mail_sender\bin\end_mail_send.bat
 
 ---------------------for install site------------------
 On Clear Linux Server:
